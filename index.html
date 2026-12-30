@@ -1,0 +1,254 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pedagogy Quest</title>
+<meta name="theme-color" content="#140f35">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="claude:search" content="An animated study game for teachers on assessment, classroom management, rubrics, Bloom's taxonomy and VAKT learning styles. Play a quiz, catch floating answers, sort moving cards, match pairs and solve a crossword, with missed items repeating at random.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: header, settings switches, mode cards, one stage that slides between screens */
+:root{--bg:#140f35;--panel:#221a52;--panel2:#2e2470;--fg:#f6f3ff;--mut:#b9b0e6;--pink:#ff4f9a;--sun:#ffd23f;--mint:#33e6a8;--sky:#43c6ff;--red:#ff6b6b;--ink:#140f35;
+--disp:'Baloo 2','Trebuchet MS',sans-serif;--body:'Nunito','Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);min-height:100vh;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:800 clamp(2.2rem,8vw,4rem)/1.25 var(--disp);margin:0;text-align:center;background:linear-gradient(90deg,var(--sun),var(--pink),var(--sky),var(--mint),var(--sun));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+h2{font:800 1.5rem/1.2 var(--disp);margin:0 0 8px}
+@keyframes shine{to{background-position:300% 0}}
+.sub{text-align:center;color:var(--mut);margin:6px 0 16px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-bottom:12px}
+.sw{display:flex;align-items:center;gap:8px;background:none;padding:4px;font-weight:700}
+.sw i{width:46px;height:26px;border-radius:20px;background:#514794;position:relative;transition:background .25s;flex:none}
+.sw i::after{content:"";position:absolute;width:20px;height:20px;top:3px;left:3px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.5,1.8,.5,1)}
+.sw[aria-checked=true] i{background:var(--c,var(--mint))}
+.sw[aria-checked=true] i::after{transform:translateX(20px)}
+.hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.chip{background:var(--panel);border-radius:30px;padding:4px 14px;font-weight:800;font-variant-numeric:tabular-nums}
+.chip b{color:var(--sun)}
+.screen{animation:in .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes in{from{opacity:.2;transform:translateX(60px) scale(.96)}}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.mode{text-align:left;padding:18px;border-radius:22px;background:var(--c);color:var(--ink);transition:transform .25s;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+.mode:hover{transform:translateY(-6px) rotate(-1.5deg)}
+.mode .ic{font-size:2.2rem;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.mode strong{display:block;font:800 1.35rem var(--disp)}
+@keyframes bob{50%{transform:translateY(-8px) rotate(8deg)}}
+.card{background:var(--panel);border-radius:24px;padding:clamp(16px,4vw,28px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.btn{background:var(--sun);color:var(--ink);font-weight:800;border-radius:14px;padding:10px 18px}
+.btn.ghost{background:var(--panel2);color:var(--fg)}
+.meter{height:10px;background:var(--panel2);border-radius:9px;overflow:hidden;margin:8px 0 16px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--sky));transition:width .5s}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{text-align:left;background:var(--panel2);border-radius:14px;padding:13px 16px;font-weight:700;transition:transform .2s,background .3s;animation:in .45s backwards}
+.opt:hover:not(:disabled){transform:translateX(8px)}
+.opt:disabled{cursor:default}
+.ok{background:var(--mint)!important;color:var(--ink)}
+.no{background:var(--red)!important;color:var(--ink);animation:shake .4s!important}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.note{margin-top:14px;padding:12px 16px;border-radius:14px;border:2px solid var(--sky);animation:in .35s}
+.tag{display:inline-block;background:var(--pink);color:var(--ink);font-weight:800;border-radius:8px;padding:0 10px;margin-bottom:8px}
+#arena{position:relative;height:380px;border-radius:18px;background:var(--bg);overflow:hidden;margin-top:12px}
+.bub{position:absolute;left:0;top:0;width:clamp(96px,26vw,140px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;padding:8px;font-weight:800;font-size:clamp(.75rem,3vw,.95rem);line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.bin{padding:20px 10px;border-radius:18px;background:var(--panel2);font-weight:800;border:3px dashed var(--sky);transition:transform .2s}
+.bin:hover{transform:scale(1.05)}
+.belt{overflow:hidden;padding:24px 0;margin-bottom:16px;border-bottom:10px dotted var(--panel2)}
+.item{margin:0 auto;max-width:420px;background:var(--fg);color:var(--ink);border-radius:18px;padding:18px;text-align:center;font-weight:800;font-size:1.15rem;animation:slide .6s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes slide{from{transform:translateX(-130%) rotate(-12deg)}}
+.pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:560px){.pairs{grid-template-columns:repeat(3,1fr)}}
+.flip{perspective:700px;background:none;padding:0;height:118px;min-width:0}
+.flip span{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}
+.flip.up span{transform:rotateY(180deg)}
+.flip em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-style:normal;font-weight:800;padding:6px;text-align:center;font-size:clamp(.7rem,2.6vw,.9rem);line-height:1.2;overflow-wrap:anywhere}
+.flip em:first-child{background:linear-gradient(135deg,var(--pink),#8b5cf6);font:800 2rem var(--disp);color:var(--fg)}
+.flip em:last-child{background:var(--fg);color:var(--ink);transform:rotateY(180deg)}
+.flip.done em:last-child{background:var(--mint)}
+.gridwrap{overflow-x:auto;padding-bottom:8px}
+.cw{display:grid;gap:2px;width:max-content;margin:auto}
+.cell{position:relative;width:30px;height:30px}
+.cell input{width:100%;height:100%;border:0;border-radius:5px;text-align:center;font:800 16px var(--body);text-transform:uppercase;background:var(--fg);color:var(--ink);padding:0}
+.cell input.ok{background:var(--mint)}
+.cell small{position:absolute;top:0;left:2px;font-size:9px;color:var(--ink);font-weight:800;pointer-events:none}
+.clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:14px}
+.clues p{margin:0 0 6px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fx{position:fixed;width:10px;height:14px;z-index:9;pointer-events:none}
+.credit-game{margin:-4px 0 12px;font-size:.9rem;font-weight:700;color:var(--mut)}
+.credit-footer{text-align:center;margin-top:28px;padding-top:14px;border-top:1px solid rgba(185,176,230,.2);color:var(--mut);font-weight:700;font-size:.95rem}
+body.still *{animation:none!important;transition:none!important}
+</style>
+<canvas id="sky"></canvas>
+<main>
+<h1>Pedagogy Quest</h1>
+<p class="sub">Assessment, classroom management, rubrics and VAKT. Miss something and it comes back.</p>
+<div class="bar" id="settings"></div>
+<div class="bar" id="domains"></div>
+<div class="hud"><span class="chip">Score <b id="score">0</b></span><span class="chip">Streak <b id="streak">0</b></span><span class="chip">Mastered <b id="mast">0</b></span></div>
+<div id="stage"></div>
+<footer class="credit-footer">Made by teacher Boukraa Seyf Elislam</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage');
+const rnd=n=>Math.random()*n|0,shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const DOM=['Assessment','Classroom','Rubrics','VAKT'];
+/* [domain, question, correct, wrong, wrong, wrong, explanation] */
+const Q=[
+[0,"What is the main difference between assessment and evaluation?","Assessment gathers evidence over time; evaluation judges the value of outcomes","Assessment is one quiz; evaluation is daily observation","Assessment happens only after learning; evaluation only before","Assessment gives letter grades; evaluation gives stars","Assessment is ongoing evidence-gathering. Evaluation judges program or outcome quality."],
+[0,"Which four principles does effective feedback follow?","Timely, specific, understandable, actionable","Fast, loud, written, graded","Evaluative, general, diagnostic, summative","Frequent, strict, numerical, public","Feedback should be Timely, Specific, Understandable and Actionable."],
+[0,"Which correction timing suits accuracy-focused grammar drills?","Hot correction, on the spot","Cold correction, at lesson end","Peer elimination","Ignoring errors","Hot correction serves accuracy. Cold (delayed) correction serves fluency."],
+[0,"What happens in Phase 3 (35 min) of the remedial lesson?","Differentiated group tasks by skill gap","An anonymous spot-the-mistake warm-up","Board clarification and oral drills","An individual exit ticket","Grouped tasks on grammar, vocabulary or pronunciation."],
+[0,"How long is collective clarification in the 60-minute remedial plan?","10 minutes","5 minutes","15 minutes","35 minutes","Warm-up 5, clarification 10, differentiated tasks 35, exit ticket 10."],
+[0,"Which is evaluative feedback showing approval?","Saying \u201cGood job!\u201d or giving a sticker","Explaining how to expand an introduction","Asking concept-checking questions","Giving a peer-editing checklist","Approval is a general teacher judgment, not a next step."],
+[0,"Which assessment comes BEFORE instruction?","Diagnostic","Summative","Formative","Final exam","Diagnostic finds prior knowledge, strengths and gaps."],
+[1,"Classroom management organises which four elements?","Students, time, rules, learning","Desks, boards, books, computers","Objectives, rubrics, exams, grades","Visual, auditory, kinesthetic, tactile","Students, Time, Rules and Learning."],
+[1,"Which climate has an authoritarian teacher with strict control?","Bossy","Free-for-all","Balanced","Structured","The bossy classroom leaves little student autonomy."],
+[1,"Which climate mixes clear rules with student autonomy?","Balanced","Bossy","Free-for-all","Silent","Balance of structure and autonomy supports growth."],
+[1,"Student misbehaviour is mainly a symptom of what?","Unmet needs: bored, tired, confused or upset","A malicious character","Too much study at home","Too much praise","Look for the unmet need behind the behaviour."],
+[1,"How should you support slow learners?","Smaller steps, extra time, a seat near you","Double the same homework","Make them present first","Seat them alone at the back","Break tasks down and celebrate small successes."],
+[1,"What should fast finishers do?","Deeper tasks, peer tutoring or quiet reading","Repeat easy busywork","Leave early","Grade classmates' tests","Give depth or a role, not busywork."],
+[2,"Which level is a systematic plan for delivering instruction?","Method","Approach","Technique","Strategy","Approach is philosophy, method is the plan, technique is the activity."],
+[2,"Which level is the underlying belief about learning?","Approach","Method","Technique","Strategy","Approach is the foundation of the hierarchy."],
+[2,"What does SMART stand for?","Specific, Measurable, Achievable, Relevant, Time-bound","Systematic, Meaningful, Actionable, Rigid, Timely","Student-centred, Mastery, Analytical, Realistic, Testing","Standardised, Modelled, Applied, Reviewed, Targeted","The five criteria of a SMART goal."],
+[2,"Higher-order thinking (HOTS) means which levels?","Analysing, evaluating, creating","Remembering, understanding, applying","Listening, repeating, copying","Matching, reciting, memorising","Lower-order skills are remembering, understanding and applying."],
+[2,"What is the ideal balance of teacher and learner talk?","Cut excess TTT to grow LTT","Maximise TTT for full coverage","TTT 90%, LTT 10%","Remove learner talk in practice","Learner Talking Time is where practice happens."],
+[2,"KSA teacher competencies are:","Knowledge, skills, attitudes","Kinesthetic, spatial, auditory","Key stages, standards, assessments","Knowledge, structure, authority","Knowledge, Skills and Attitudes (or Abilities)."],
+[3,"Who learns best through body movement and role-play?","Kinesthetic learners","Visual learners","Auditory learners","Tactile learners","Running Dictation is a kinesthetic favourite."],
+[3,"The six components of instruction are:","Teacher, learners, milieu, content, materials, feedback","Input, processing, output, storage, recall, evaluation","Approach, method, technique, strategy, rubric, quiz","Visual, auditory, kinesthetic, tactile, HOTS, LOTS","Milieu means the learning environment."],
+[3,"Setting objectives before class belongs to which phase?","Pre-active","Interactive","Post-active","Remedial","Planning happens in the pre-active phase."],
+[3,"What matters most in Running Dictation?","Accuracy over speed: fewest errors wins","The fastest group wins","Shouting across the room","Photographing the text","No shouting and no photos."],
+[3,"What is the teacher's role in a student-centred CBA class?","Facilitator who guides and supports","Director who talks 90% of the time","Passive observer","Strict judge who punishes","The teacher structures learning toward success."]
+].map((a,i)=>({id:'q'+i,d:a[0],q:a[1],a:a[2],w:a.slice(3,6),e:a[6]}));
+/* [domain, term, clue] */
+const T=[
+[0,"Diagnostic","Assessment BEFORE teaching"],[0,"Formative","Assessment DURING learning"],[0,"Summative","Assessment AFTER learning"],[0,"Hot correction","Fixing an error immediately"],[0,"Cold correction","Delayed fix, protects fluency"],[0,"Exit ticket","Last check before leaving"],
+[1,"Bossy","Strict authoritarian climate"],[1,"Balanced","Structure plus autonomy"],[1,"TPR","Total Physical Response"],[1,"Fast finisher","Needs a deeper challenge"],[1,"Unmet need","Root cause of misbehaviour"],
+[2,"Rubric","Grid of criteria and levels"],[2,"SMART","Five-part goal framework"],[2,"HOTS","Analyse, evaluate, create"],[2,"LOTS","Remember, understand, apply"],[2,"CCQ","Question that checks a concept"],[2,"ICQ","Question that checks instructions"],[2,"LTT","Learner Talking Time"],[2,"KSA","Knowledge, Skills, Attitudes"],
+[3,"Auditory","Learns by listening"],[3,"Kinesthetic","Learns by moving"],[3,"Milieu","The learning environment"],[3,"Pre-active","Planning phase"],[3,"Post-active","Reflection phase after class"],[3,"Running Dictation","Accuracy beats speed"]
+].map((a,i)=>({id:'t'+i,d:a[0],t:a[1],c:a[2]}));
+/* [domain, title, bins, [item,bin]] */
+const S=[
+[0,"When does it happen?",["Before","During","After"],[["Placement check of prior knowledge",0],["Spotting gaps before unit 1",0],["Thumbs up or down mid-lesson",1],["Feedback on a first draft",1],["Concept questions while teaching",1],["End-of-term exam",2],["Final project grade",2]]],
+[0,"Evaluative or descriptive feedback?",["Evaluative","Descriptive"],[["\u201cGood job!\u201d",0],["A gold star",0],["\u201cThat is poor work.\u201d",0],["\u201cAdd an example to paragraph two.\u201d",1],["\u201cYour verbs shift tense in line 3.\u201d",1],["\u201cYour opening states the topic; now give your view.\u201d",1]]],
+[2,"Higher or lower order thinking?",["LOTS","HOTS"],[["Recall a definition",0],["Explain in your own words",0],["Use a rule in an exercise",0],["Compare two methods",1],["Judge an argument",1],["Design a new game",1]]],
+[3,"Which learning style?",["Visual","Auditory","Kinesthetic","Tactile"],[["Studying a mind map",0],["Reading a colour-coded chart",0],["Singing a number song",1],["Repeating words aloud",1],["Acting out verbs",2],["Running Dictation",2],["Shaping letters from clay",3],["Sorting word tiles by hand",3]]]
+,
+[1,"Who is this support for?",["Slow learners","Fast finishers"],[["Break the task into smaller steps",0],["Allow extra processing time",0],["Seat the pupil near the teacher",0],["Offer a deeper-thinking task",1],["Give a peer-tutoring role",1],["Invite quiet reading",1]]]
+].flatMap((g,n)=>g[3].map((x,i)=>({id:'s'+n+'_'+i,d:g[0],h:g[1],bins:g[2],t:x[0],b:x[1]})));
+/* crossword words */
+const W=[["RUBRIC",2,"Grid defining criteria and performance levels"],["TPR",1,"Method linking speech to movement (abbr.)"],["MEASURABLE",2,"The M in SMART"],["DIAGNOSTIC",0,"Assessment done before instruction"],["AUDITORY",3,"Modality that learns by listening"],["REMEDIATION",0,"Targeted support for pupils lagging behind"],["FEEDBACK",0,"Information that guides a learner's growth"],["FORMATIVE",0,"Assessment during learning"],["SUMMATIVE",0,"Assessment after learning"],["BALANCED",1,"Climate mixing rules and autonomy"],["MILIEU",3,"The learning environment"],["TACTILE",3,"Modality that learns by touch"],["APPROACH",2,"Top level: beliefs about learning"],["METHOD",2,"Systematic plan for teaching"],["CLIMATE",1,"Bossy or balanced is a classroom ___"],["KINESTHETIC",3,"Learning by body movement"],["TRUST",1,"Teachers build it with their pupils"],["RULES",1,"Managed along with students, time and learning"]];
+
+const store={get(){try{return JSON.parse(localStorage.pq||'{}')}catch(e){return{}}},set(v){try{localStorage.pq=JSON.stringify(v)}catch(e){}}};
+const cfg={Sound:true,Motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,Timer:false,Challenge:false},on=[true,true,true,true];
+let box=store.get(),score=0,streak=0,timers=[],raf=0,last='';
+const stop=()=>{timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf)};
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function hud(){$('#score').textContent=score;$('#streak').textContent=streak;const all=[...Q,...T,...S];$('#mast').textContent=all.filter(x=>box[x.id]>=2).length+'/'+all.length}
+let ac;function beep(good){if(!cfg.Sound)return;try{ac=ac||new AudioContext();ac.resume();(good?[523,659,784]:[220,160]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.08;o.frequency.value=f;o.type=good?'triangle':'square';g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function confetti(n=30){if(!cfg.Motion)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='fx';p.style.cssText=`left:${rnd(100)}vw;top:-20px;background:hsl(${rnd(360)} 90% 62%)`;document.body.append(p);p.animate([{transform:'none'},{transform:`translate(${rnd(200)-100}px,${innerHeight+40}px) rotate(${rnd(900)}deg)`}],{duration:1100+rnd(1200),easing:'ease-in'}).onfinish=()=>p.remove()}}
+function mark(id,good){if(id){box[id]=good?Math.min(3,(box[id]||0)+1):0;store.set(box)}if(good){streak++;score+=10+Math.min(streak,10)*2;if(streak%5==0)confetti(60)}else streak=0;beep(good);hud()}
+
+/* Random repetition: weak items are picked more often; misses return 2-4 turns later */
+function deck(pool){let turn=0,due=[];const seen=new Set();return{
+ next(){turn++;let i=due.findIndex(d=>d.at<=turn&&d.it.id!==last),it;
+  if(i>=0){it=due.splice(i,1)[0].it;it.again=true}else{
+   let c=pool.filter(x=>x.id!==last&&!due.some(d=>d.it===x));if(!c.length)c=pool;
+   const fresh=c.filter(x=>!seen.has(x.id)),src=fresh.length&&Math.random()<.75?fresh:c;
+   const w=src.map(x=>[8,4,2,1][box[x.id]||0]);let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while((r-=w[k])>0)k++;it=src[k];it.again=false}
+  seen.add(it.id);last=it.id;return it},
+ miss(it){if(!due.some(d=>d.it===it))due.push({it,at:turn+2+rnd(3)})}}}
+const active=a=>a.filter(x=>on[x.d]);
+
+function screen(title,html){stop();stage.innerHTML=`<div class="screen card"><div class="top"><h2>${title}</h2><button class="btn ghost" id="back">Menu</button></div><p class="credit-game">Made by teacher Boukraa Seyf Elislam</p>${html}</div>`;$('#back').onclick=menu}
+function menu(){stop();stage.innerHTML='<div class="screen modes">'+[
+ ['Quiz arena','Shuffled questions with instant explanations','🎯','sun',quiz],
+ ['Bubble catch','Pop the floating term that fits the clue','🫧','sky',bubbles],
+ ['Sorting belt','Send each moving card to the right bin','📦','mint',sorter],
+ ['Flip and match','Turn cards to pair terms with meanings','🃏','pink',match],
+ ['Crossword','A new grid every time you open it','🧩','sun',cross]
+ ].map(m=>`<button class="mode" style="--c:var(--${m[3]})"><span class="ic">${m[2]}</span><strong>${m[0]}</strong>${m[1]}</button>`).join('')+'</div><div class="row"><button class="btn ghost" id="reset">Reset progress</button></div>';
+ [quiz,bubbles,sorter,match,cross].forEach((f,i)=>stage.querySelectorAll('.mode')[i].onclick=f);
+ $('#reset').onclick=e=>{if(e.target.dataset.sure){box={};store.set(box);score=streak=0;hud();e.target.textContent='Progress reset';delete e.target.dataset.sure}else{e.target.dataset.sure=1;e.target.textContent='Tap again to reset'}}}
+
+function countdown(sec,onEnd){const m=$('#time');if(!m)return;m.hidden=!cfg.Timer;if(!cfg.Timer)return;const t0=Date.now();(function tick(){const left=1-(Date.now()-t0)/(sec*1000);m.firstChild.style.width=Math.max(0,left*100)+'%';if(left<=0)onEnd();else later(tick,100)})()}
+const TIME='<div class="meter" id="time" hidden><i></i></div>';
+
+function quiz(){const pool=active(Q),D=deck(pool),got=new Set();
+ (function ask(){const q=D.next();screen('Quiz arena',`<div class="meter"><i style="width:${got.size/pool.length*100}%"></i></div>${TIME}${q.again?'<span class="tag">Back again</span>':''}<p><b>${q.q}</b></p><div class="opts"></div><div id="after"></div>`);
+  let done=false;const btns=shuf([q.a,...q.w]).map((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.style.animationDelay=i*.08+'s';b.onclick=()=>pick(b,o);stage.querySelector('.opts').append(b);return b});
+  function pick(b,o){if(done)return;done=true;stop();const good=o===q.a;btns.forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(b&&!good)b.classList.add('no');mark(q.id,good);good?got.add(q.id):D.miss(q);
+   $('#after').innerHTML=`<div class="note"><b>${good?'Correct.':b?'Not yet.':'Time is up.'}</b> ${q.e}</div><div class="row"><button class="btn" id="nx">Next question</button></div>`;$('#nx').onclick=ask;if(got.size===pool.length)confetti(120)}
+  countdown(cfg.Challenge?10:20,()=>pick(null,null))})()}
+
+function bubbles(){const pool=active(T),D=deck(pool);
+ (function round(){const t=D.next();screen('Bubble catch',`${TIME}${t.again?'<span class="tag">Back again</span>':''}<p>Pop the term for: <b>${t.c}</b></p><div id="arena"></div><div id="after" aria-live="polite"></div>`);
+  const A=$('#arena'),n=cfg.Challenge?6:4,opts=shuf([t,...shuf(T.filter(x=>x!==t)).slice(0,n-1)]),col=['sun','sky','mint','pink'];let done=false,slow=false;
+  const balls=opts.map((o,i)=>{const b=document.createElement('button');b.className='bub';b.textContent=o.t;b.style.background=`var(--${col[i%4]})`;A.append(b);
+   const s=b.offsetWidth,sp=(cfg.Challenge?1.7:.9),cols=Math.ceil(n/2),p={b,s,o,x:(i%cols)*(A.clientWidth-s)/Math.max(1,cols-1),y:i<cols?10:A.clientHeight-s-10,vx:(Math.random()<.5?-1:1)*(sp*.5+Math.random()*sp),vy:(Math.random()<.5?-1:1)*(sp*.5+Math.random()*sp)};
+   b.onclick=()=>pick(o,b);b.onpointerenter=()=>slow=true;b.onpointerleave=()=>slow=false;return p});
+  (function move(){balls.forEach(p=>{if(cfg.Motion&&!done){const k=slow?.25:1;p.x+=p.vx*k;p.y+=p.vy*k}const mx=A.clientWidth-p.s,my=A.clientHeight-p.s;if(p.x<0||p.x>mx){p.vx*=-1;p.x=Math.max(0,Math.min(mx,p.x))}if(p.y<0||p.y>my){p.vy*=-1;p.y=Math.max(0,Math.min(my,p.y))}p.b.style.transform=`translate(${p.x}px,${p.y}px)`});raf=requestAnimationFrame(move)})();
+  function pick(o,el){if(done)return;done=true;timers.forEach(clearTimeout);const good=o===t;balls.forEach(p=>{p.b.disabled=true;p.b.style.opacity=p.o===t||p.b===el?1:.25;if(p.o===t)p.b.classList.add('ok')});if(el&&!good)el.style.background='var(--red)';mark(t.id,good);if(!good)D.miss(t);
+   $('#after').innerHTML=`<div class="note"><b>${good?'Popped.':'It was '+t.t+'.'}</b> ${t.t}: ${t.c}.</div><div class="row"><button class="btn" id="nx">Next bubble</button></div>`;$('#nx').onclick=round}
+  countdown(cfg.Challenge?8:15,()=>pick(null,null))})()}
+
+function sorter(){const D=deck(active(S));
+ (function round(){const s=D.next();screen('Sorting belt',`${TIME}${s.again?'<span class="tag">Back again</span>':''}<p><b>${s.h}</b></p><div class="belt"><div class="item">${s.t}</div></div><div class="bins"></div><div id="after" aria-live="polite"></div>`);let done=false;
+  const bins=s.bins.map((n,i)=>{const b=document.createElement('button');b.className='bin';b.textContent=n;b.onclick=()=>pick(i);stage.querySelector('.bins').append(b);return b});
+  function pick(i){if(done)return;done=true;stop();const good=i===s.b;bins[s.b].classList.add('ok');if(i>=0&&!good)bins[i].classList.add('no');mark(s.id,good);if(!good)D.miss(s);
+   if(good){later(round,900)}else{$('#after').innerHTML=`<div class="note">This one goes in <b>${s.bins[s.b]}</b>.</div><div class="row"><button class="btn" id="nx">Next card</button></div>`;$('#nx').onclick=round}}
+  countdown(cfg.Challenge?5:12,()=>pick(-1))})()}
+
+function match(){const P=active(T),picks=shuf(P).sort((a,b)=>(box[a.id]||0)-(box[b.id]||0)).slice(0,cfg.Challenge?8:6),n=picks.length;
+ const cards=shuf(picks.flatMap(p=>[{p,s:p.t},{p,s:p.c}]));screen('Flip and match',`<p id="msg">Find all ${n} pairs.</p><div class="pairs"></div><div id="after"></div>`);
+ let first=null,lock=false,found=0;const missed=new Set();
+ cards.forEach(c=>{const b=document.createElement('button');b.className='flip';b.setAttribute('aria-label','Hidden card');b.innerHTML=`<span><em>?</em><em>${c.s}</em></span>`;stage.querySelector('.pairs').append(b);
+  b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');b.setAttribute('aria-label',c.s);if(!first){first={b,c};return}
+   const f=first;first=null;if(f.c.p===c.p){b.classList.add('done');f.b.classList.add('done');mark(missed.has(c.p)?null:c.p.id,true);
+    if(++found===n){confetti(120);$('#after').innerHTML='<div class="note"><b>All pairs found.</b></div><div class="row"><button class="btn" id="nx">New board</button></div>';$('#nx').onclick=match}}
+   else{lock=true;streak=0;hud();beep(false);[c.p,f.c.p].forEach(p=>{if(missed.has(p))return;missed.add(p);box[p.id]=0});store.set(box);later(()=>{[b,f.b].forEach(x=>{x.classList.remove('up');x.setAttribute('aria-label','Hidden card')});lock=false},1300)}}})}
+
+function layout(words){const g=new Map(),placed=[],k=(x,y)=>x+','+y;
+ const fits=(w,x,y,d)=>{const dx=d?0:1,dy=d?1:0;let cross=0;if(g.has(k(x-dx,y-dy))||g.has(k(x+dx*w.length,y+dy*w.length)))return 0;
+  for(let i=0;i<w.length;i++){const X=x+dx*i,Y=y+dy*i,c=g.get(k(X,Y));if(c){if(c!==w[i])return 0;cross++}else if(g.has(k(X+dy,Y+dx))||g.has(k(X-dy,Y-dx)))return 0}return cross};
+ const put=(e,x,y,d)=>{[...e[0]].forEach((c,i)=>g.set(k(x+(d?0:i),y+(d?i:0)),c));placed.push({w:e[0],c:e[2],x,y,d})};
+ words.forEach(e=>{if(!placed.length)return put(e,0,0,0);let best=null;
+  for(const p of placed)for(let i=0;i<e[0].length;i++)for(let j=0;j<p.w.length;j++){if(e[0][i]!==p.w[j])continue;const d=1-p.d,x=p.d?p.x-i:p.x+j,y=p.d?p.y+j:p.y-i;if(!fits(e[0],x,y,d))continue;
+   const xs=[...g.keys()].map(s=>+s.split(',')[0]),w=Math.max(...xs,x+(d?0:e[0].length-1))-Math.min(...xs,x)+1,sc=w+Math.random()*3;if(w<=15&&(!best||sc<best.sc))best={x,y,d,sc}}
+  if(best)put(e,best.x,best.y,best.d)});return{g,placed}}
+
+function cross(){const pool=active(W.map(a=>[a[0],a[1],a[2]]).map(a=>Object.assign(a,{d:a[1]})));let best;
+ for(let i=0;i<40;i++){const L=layout(shuf(pool).slice(0,12));if(!best||L.placed.length>best.placed.length)best=L;if(best.placed.length>=(cfg.Challenge?10:8))break}
+ const P=best.placed.slice(),xs=[],ys=[];best.g.forEach((v,s)=>{const[a,b]=s.split(',').map(Number);xs.push(a);ys.push(b)});const x0=Math.min(...xs),y0=Math.min(...ys),cols=Math.max(...xs)-x0+1;
+ P.sort((a,b)=>a.y-b.y||a.x-b.x);const num={};let n=0;P.forEach(p=>{const key=p.x+','+p.y;num[key]=num[key]||++n;p.n=num[key]});
+ screen('Crossword',`<div class="gridwrap"><div class="cw" style="grid-template-columns:repeat(${cols},30px)"></div></div><div class="clues"><div><h2>Across</h2></div><div><h2>Down</h2></div></div><div class="row"><button class="btn" id="chk">Check answers</button><button class="btn ghost" id="hint">Reveal a letter</button><button class="btn ghost" id="new">New grid</button></div><div id="after" aria-live="polite"></div>`);
+ const el={};let dir=0;best.g.forEach((ch,s)=>{const[a,b]=s.split(',').map(Number),d=document.createElement('div');d.className='cell';d.style.gridColumn=a-x0+1;d.style.gridRow=b-y0+1;d.innerHTML=(num[s]?`<small>${num[s]}</small>`:'')+'<input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false">';stage.querySelector('.cw').append(d);const i=d.querySelector('input');i.setAttribute('aria-label','Row '+(b-y0+1)+' column '+(a-x0+1));el[s]=i;
+  i.oninput=()=>{i.classList.remove('ok','no');if(!i.value)return;const nx=el[dir?a+','+(b+1):(a+1)+','+b]||el[dir?(a+1)+','+b:a+','+(b+1)];nx&&nx.focus()};
+  i.onfocus=()=>{const has=v=>P.some(p=>p.d===v&&(v?p.x===a&&b>=p.y&&b<p.y+p.w.length:p.y===b&&a>=p.x&&a<p.x+p.w.length));if(!has(dir))dir=1-dir;i.select()};
+  i.onkeydown=e=>{if(e.key==='Backspace'&&!i.value){const pv=el[dir?a+','+(b-1):(a-1)+','+b];pv&&(pv.focus(),e.preventDefault())}}});
+ P.forEach(p=>{const c=document.createElement('p');c.innerHTML=`<b>${p.n}.</b> ${p.c} (${p.w.length})`;c.onclick=()=>{dir=p.d;el[p.x+','+p.y].focus();dir=p.d};stage.querySelector('.clues').children[p.d].append(c)});
+ const solved=new Set();
+ $('#chk').onclick=()=>{best.g.forEach((ch,s)=>{const i=el[s];i.classList.remove('ok','no');if(i.value){void i.offsetWidth;i.classList.add(i.value.toUpperCase()===ch?'ok':'no')}});
+  let r=0;P.forEach(p=>{if([...p.w].every((c,i)=>el[(p.x+(p.d?0:i))+','+(p.y+(p.d?i:0))].value.toUpperCase()===c)){r++;if(!solved.has(p.w)){solved.add(p.w);mark(null,true)}}});
+  $('#after').innerHTML=`<div class="note"><b>${r} of ${P.length}</b> words correct.</div>`;if(r===P.length)confetti(150)};
+ $('#hint').onclick=()=>{const left=[...best.g].filter(([s,c])=>el[s].value.toUpperCase()!==c);if(!left.length)return;const[s,c]=left[rnd(left.length)];el[s].value=c;el[s].classList.add('ok');score=Math.max(0,score-5);hud()};
+ $('#new').onclick=cross}
+
+function sw(host,label,val,color,set){const b=document.createElement('button');b.className='sw';b.role='switch';b.setAttribute('role','switch');b.setAttribute('aria-checked',val);b.style.setProperty('--c',`var(--${color})`);b.innerHTML='<i></i>'+label;b.onclick=()=>{const v=b.getAttribute('aria-checked')!=='true';if(set(v)===false)return;b.setAttribute('aria-checked',v)};$(host).append(b)}
+Object.keys(cfg).forEach(k=>sw('#settings',k,cfg[k],'mint',v=>{cfg[k]=v;document.body.classList.toggle('still',!cfg.Motion)}));
+DOM.forEach((n,i)=>sw('#domains',n,true,['sun','pink','sky','mint'][i],v=>{if(!v&&on.filter(Boolean).length===1)return false;on[i]=v;menu()}));
+document.body.classList.toggle('still',!cfg.Motion);
+
+/* drifting background words */
+const cv=$('#sky'),cx=cv.getContext('2d'),words=['?','A+','SMART','VAKT','HOTS','CCQ','★','TPR','LTT','KSA'];
+const bg=Array.from({length:24},(_,i)=>({x:Math.random(),y:Math.random(),v:.0003+Math.random()*.0007,s:14+rnd(30),t:words[i%words.length],h:rnd(360),r:Math.random()*6}));
+function draw(){const w=innerWidth,h=innerHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cx.clearRect(0,0,w,h);bg.forEach(p=>{if(cfg.Motion){p.y-=p.v;p.r+=.005;if(p.y<-.05)p.y=1.05}cx.save();cx.translate(p.x*w,p.y*h);cx.rotate(Math.sin(p.r)*.5);cx.fillStyle=`hsla(${p.h},90%,70%,.2)`;cx.font=`800 ${p.s}px sans-serif`;cx.fillText(p.t,0,0);cx.restore()});requestAnimationFrame(draw)}
+draw();hud();menu();
+if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+</script>
+
+</body></html>

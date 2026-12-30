@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#140f35"/>
+  <rect x="28" y="28" width="456" height="456" rx="90" fill="#221a52" stroke="#43c6ff" stroke-width="12"/>
+  <text x="256" y="295" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="800" font-size="190" fill="#ffd23f">PQ</text>
+  <circle cx="395" cy="115" r="28" fill="#ff4f9a"/>
+  <circle cx="115" cy="395" r="22" fill="#33e6a8"/>
+</svg>
